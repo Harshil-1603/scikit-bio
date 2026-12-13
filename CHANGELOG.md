@@ -42,6 +42,7 @@
 
 ### Bug Fixes
 
+* `pcoa_biplot` now raises `ValueError` with a clear message when fewer than two samples are supplied.
 * Fixed `permdisp` rejecting distance matrices with fewer than ten samples when its positive `dimensions` default exceeds the matrix size; it now caps PCoA dimensions to the number of samples ([#2723](https://github.com/scikit-bio/scikit-bio/issues/2723)).
 
 ### Performance enhancements
