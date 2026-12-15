@@ -681,6 +681,34 @@ def permanova(
     the sample distance matrix and habitat labels to assess whether communities vary
     more in one habitat than in the other.
 
+    To compare groups of different sizes, put all samples in one table with the same
+    features in the same columns. Compute distances between every pair of samples,
+    including pairs from different groups. For example, suppose two groups contain
+    two and three customers, respectively, and each customer has two measurements
+    on comparable scales:
+
+    >>> from scipy.spatial.distance import pdist, squareform
+    >>> customers = pd.DataFrame(
+    ...     {"feature_1": [1, 2, 4, 5, 6], "feature_2": [2, 1, 4, 5, 4]},
+    ...     index=["a1", "a2", "b1", "b2", "b3"],
+    ... )
+    >>> distances = squareform(pdist(customers, metric="euclidean"))
+    >>> dm = DistanceMatrix(distances, ids=customers.index)
+    >>> dm.shape
+    (5, 5)
+
+    Provide one group label per customer. Using a DataFrame indexed by customer ID
+    lets PERMANOVA match each label to the corresponding row of the distance matrix,
+    even when the metadata rows are in a different order.
+
+    >>> groups = pd.DataFrame(
+    ...     {"group": ["B", "B", "B", "A", "A"]},
+    ...     index=["b1", "b2", "b3", "a1", "a2"],
+    ... )
+    >>> result = permanova(dm, groups, column="group", permutations=99, seed=42)
+    >>> print(result["sample size"], result["number of groups"])
+    5 2
+
     """
     if not isinstance(distmat, DistanceMatrix):
         raise TypeError("Input must be a DistanceMatrix.")
